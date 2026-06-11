@@ -141,41 +141,37 @@ uiCornerLogo.Parent = logoButton
 local hoverTween = TweenService:Create(logoButton, TweenInfo.new(0.2), {Size = UDim2.new(0, 60, 0, 60)})
 local unhoverTween = TweenService:Create(logoButton, TweenInfo.new(0.2), {Size = UDim2.new(0, 50, 0, 50)})
 
-logoButton.MouseEnter:Connect(function() 
-    hoverTween:Play() 
-end)
-
-logoButton.MouseLeave:Connect(function() 
-    unhoverTween:Play() 
-end)
+logoButton.MouseEnter:Connect(function() hoverTween:Play() end)
+logoButton.MouseLeave:Connect(function() unhoverTween:Play() end)
 
 local dragging = false
-local dragInput, dragStart, startPos
+local dragStart = nil
+local startPos = nil
 
 logoButton.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         dragging = true
         dragStart = input.Position
         startPos = logoButton.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
-            end
-        end)
     end
 end)
 
-logoButton.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
+logoButton.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+        dragStart = nil
+        startPos = nil
     end
 end)
 
 UIS.InputChanged:Connect(function(input)
-    if input == dragInput and dragging then
-        local delta = input.Position - dragStart
-        local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        logoButton.Position = newPos
+    if dragging and dragStart and startPos then
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            local delta = input.Position - dragStart
+            local newX = startPos.X.Offset + delta.X
+            local newY = startPos.Y.Offset + delta.Y
+            logoButton.Position = UDim2.new(startPos.X.Scale, newX, startPos.Y.Scale, newY)
+        end
     end
 end)
 
